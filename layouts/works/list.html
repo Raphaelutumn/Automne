@@ -1,16 +1,12 @@
 {{- define "main" }}
 
 {{- $projects := .Site.Data.works.projects }}
+{{- $featured := sort (where $projects "featured" "!=" nil) "featured" }}
+{{- $rest := where $projects "featured" "==" nil }}
 {{- $categories := slice "product" "tool" "game" "content" }}
 {{- $labels := dict "product" "平台 / 产品" "tool" "工具 / 自动化" "game" "游戏 / 互动" "content" "内容 / 站点" }}
-{{- $buildStatuses := slice "工具" "可运行" "v1" "工程骨架" "战斗原型" "静态站点" }}
-{{- $planStatuses := slice "方案" "PRD" "编排方案" }}
-{{- $iterateStatuses := slice "分批维护" "批量规范" "持续迭代" "规则体系" }}
 {{- $total := len $projects }}
-{{- $prdCount := len (where $projects "standard_prd" true) }}
-{{- $buildCount := len (where $projects "status" "in" $buildStatuses) }}
-{{- $planCount := len (where $projects "status" "in" $planStatuses) }}
-{{- $iterateCount := len (where $projects "status" "in" $iterateStatuses) }}
+{{- $restTotal := len $rest }}
 
 <header class="page-header">
   {{- partial "breadcrumbs.html" . }}
@@ -27,142 +23,115 @@
 </div>
 {{- end }}
 
-<section class="works-stats" aria-label="作品集概览" data-i18n-aria-label="works.overview">
-  <div class="work-stat"><strong>{{ $total }}</strong><span data-i18n="works.stat.projects">项目</span></div>
-  <div class="work-stat"><strong>{{ $prdCount }}</strong><span data-i18n="works.stat.prd">标准 PRD</span></div>
-  <div class="work-stat"><strong>{{ len $categories }}</strong><span data-i18n="works.stat.types">类型</span></div>
-  <div class="work-stat"><strong>{{ $buildCount }}</strong><span data-i18n="works.stat.build">可运行 / 原型</span></div>
-  <div class="work-stat"><strong>{{ $planCount }}</strong><span data-i18n="works.stat.plan">方案 / PRD</span></div>
-  <div class="work-stat"><strong>{{ $iterateCount }}</strong><span data-i18n="works.stat.iterate">持续迭代</span></div>
-</section>
-
-<div class="works-toolbar">
-  <div class="works-filters" role="group" aria-label="按类型筛选" data-i18n-aria-label="works.filter_label">
-    <button class="works-chip active" type="button" data-works-filter="all"><span class="works-chip-label" data-i18n="works.filter_all">全部项目</span><span class="works-chip-count">{{ $total }}</span></button>
-    {{- range $category := $categories }}
-    <button class="works-chip" type="button" data-works-filter="{{ $category }}"><span class="works-chip-label" data-i18n="works.cat.{{ $category }}">{{ index $labels $category }}</span><span class="works-chip-count">{{ len (where $projects "category" $category) }}</span></button>
+{{- with $featured }}
+<section class="works-section" aria-labelledby="worksFeaturedTitle">
+  <h2 class="works-section-title" id="worksFeaturedTitle" data-i18n="works.featured">精选</h2>
+  <div class="works-featured">
+    {{- range $project := . }}
+    {{/* 封面优先级：cover 字段 > images 第一张 > 色块占位 */}}
+    {{- $cover := $project.cover }}
+    {{- if and (not $cover) $project.images }}{{ $cover = (index $project.images 0).src }}{{ end }}
+    <article class="work-feature" data-category="{{ $project.category }}" style="--work-cover: {{ $project.accent | default "#888" | safeCSS }}">
+      {{- if $cover }}
+      <a class="work-cover" href="{{ $cover | relURL }}" target="_blank" rel="noopener">
+        <img src="{{ $cover | relURL }}" alt="{{ $project.name }}" loading="lazy">
+      </a>
+      {{- else }}
+      <div class="work-cover work-cover-placeholder" aria-hidden="true">
+        <span class="work-cover-index">{{ $project.index }}</span>
+        <span class="work-cover-name">{{ $project.name }}</span>
+      </div>
+      {{- end }}
+      <div class="work-feature-body">
+        <div class="work-card-head">
+          <span class="work-type">{{ $project.category_label }}</span>
+          <span class="work-status">{{ $project.status }}</span>
+        </div>
+        <h3 class="work-name">{{ $project.name }}</h3>
+        <p class="work-summary">{{ $project.summary }}</p>
+        {{- with $project.highlight }}
+        <p class="work-highlight">{{ . }}</p>
+        {{- end }}
+        <ul class="work-tags">
+          {{- range $project.tags }}
+          <li>{{ . }}</li>
+          {{- end }}
+        </ul>
+      </div>
+    </article>
     {{- end }}
   </div>
-  <div class="works-tools">
+</section>
+{{- end }}
+
+<section class="works-section" aria-labelledby="worksAllTitle">
+  <h2 class="works-section-title" id="worksAllTitle" data-i18n="works.more">更多项目</h2>
+
+  <div class="works-toolbar">
+    <div class="works-filters" role="group" aria-label="按类型筛选" data-i18n-aria-label="works.filter_label">
+      <button class="works-chip active" type="button" data-works-filter="all"><span class="works-chip-label" data-i18n="works.filter_all">全部项目</span><span class="works-chip-count">{{ $restTotal }}</span></button>
+      {{- range $category := $categories }}
+      {{- $n := len (where $rest "category" $category) }}
+      {{- if gt $n 0 }}
+      <button class="works-chip" type="button" data-works-filter="{{ $category }}"><span class="works-chip-label" data-i18n="works.cat.{{ $category }}">{{ index $labels $category }}</span><span class="works-chip-count">{{ $n }}</span></button>
+      {{- end }}
+      {{- end }}
+    </div>
     <label class="works-search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
       <input id="worksSearch" type="search" placeholder="搜索项目、能力或技术关键词" autocomplete="off"
         aria-label="搜索项目" data-i18n-placeholder="works.search_placeholder" data-i18n-aria-label="works.search_aria">
     </label>
-    <div class="works-view" role="group" aria-label="切换视图" data-i18n-aria-label="works.view_label">
-      <button class="works-view-btn active" type="button" data-works-view="grid"><span class="works-view-label" data-i18n="works.view_grid">网格</span></button>
-      <button class="works-view-btn" type="button" data-works-view="list"><span class="works-view-label" data-i18n="works.view_list">列表</span></button>
-    </div>
   </div>
-</div>
 
-<p class="works-result" id="worksResult" aria-live="polite" data-i18n="works.result"
-  data-i18n-vars='{{ dict "count" $total | jsonify }}'>显示 {{ $total }} 个项目</p>
+  <p class="works-result" id="worksResult" aria-live="polite" data-i18n="works.result"
+    data-i18n-vars='{{ dict "count" $restTotal | jsonify }}'>显示 {{ $restTotal }} 个项目</p>
 
-<div class="works-grid" id="worksGrid">
-  {{- range $project := $projects }}
-  {{- $haystack := printf "%s %s %s %s %s %s %s %s %s %s" $project.name $project.category_label $project.status (delimit $project.tags " ") $project.summary $project.highlight (delimit $project.capabilities " ") (delimit $project.stack " ") $project.problem $project.boundary }}
-  <article class="work-card" data-category="{{ $project.category }}" data-search="{{ lower $haystack | htmlEscape }}">
-    <div class="work-card-head">
+  <ul class="works-list" id="worksList">
+    {{- range $project := $rest }}
+    {{- $haystack := printf "%s %s %s %s %s" $project.name $project.category_label $project.status (delimit $project.tags " ") $project.summary }}
+    <li class="work-row" data-category="{{ $project.category }}" data-search="{{ lower $haystack | htmlEscape }}">
       <span class="work-index">{{ $project.index }}</span>
-      <span class="work-type">{{ $project.category_label }}</span>
-      <span class="work-status">{{ $project.status }}</span>
-    </div>
-
-    <h2 class="work-name">{{ $project.name }}</h2>
-    <p class="work-summary">{{ $project.summary }}</p>
-    {{- with $project.highlight }}
-    <p class="work-highlight">{{ . }}</p>
-    {{- end }}
-
-    {{- with $project.images }}
-    <div class="work-shots">
-      {{- range . }}
-      <a href="{{ .src | relURL }}" target="_blank" rel="noopener"><img src="{{ .src | relURL }}" alt="{{ .alt }}" loading="lazy"></a>
-      {{- end }}
-    </div>
-    {{- end }}
-
-    <ul class="work-tags">
-      {{- range $project.tags }}
-      <li>{{ . }}</li>
-      {{- end }}
-    </ul>
-
-    <details class="work-more">
-      <summary data-i18n="works.detail">项目详情</summary>
-      <div class="work-more-body">
-        <div class="work-field">
-          <h3 data-i18n="works.field.problem">解决的问题</h3>
-          <p>{{ $project.problem }}</p>
-        </div>
-        {{- with $project.capabilities }}
-        <div class="work-field">
-          <h3 data-i18n="works.field.capabilities">核心能力</h3>
-          <ul>
-            {{- range . }}
-            <li>{{ . }}</li>
-            {{- end }}
-          </ul>
-        </div>
-        {{- end }}
-        {{- with $project.stack }}
-        <div class="work-field">
-          <h3 data-i18n="works.field.stack">技术形态</h3>
-          <ul class="work-chips">
-            {{- range . }}
-            <li>{{ . }}</li>
-            {{- end }}
-          </ul>
-        </div>
-        {{- end }}
-        <div class="work-field">
-          <h3 data-i18n="works.field.boundary">当前边界</h3>
-          <p>{{ $project.boundary }}</p>
-        </div>
-        {{- with $project.outputs }}
-        <div class="work-field">
-          <h3 data-i18n="works.field.outputs">项目产出物</h3>
-          <p class="work-outputs">{{ delimit . "、" }}</p>
-        </div>
-        {{- end }}
+      <div class="work-row-main">
+        <h3 class="work-row-name">{{ $project.name }}</h3>
+        <p class="work-row-summary">{{ $project.summary }}</p>
       </div>
-    </details>
-  </article>
-  {{- end }}
-</div>
+      <div class="work-row-meta">
+        <span class="work-type">{{ $project.category_label }}</span>
+        <span class="work-status">{{ $project.status }}</span>
+      </div>
+    </li>
+    {{- end }}
+  </ul>
+</section>
 
 <script>
   (() => {
-    const grid = document.getElementById('worksGrid');
-    if (!grid) return;
-    const cards = Array.from(grid.querySelectorAll('.work-card'));
+    const list = document.getElementById('worksList');
+    if (!list) return;
+    const rows = Array.from(list.querySelectorAll('.work-row'));
     const chips = Array.from(document.querySelectorAll('[data-works-filter]'));
-    const viewButtons = Array.from(document.querySelectorAll('[data-works-view]'));
     const search = document.getElementById('worksSearch');
     const result = document.getElementById('worksResult');
-    const state = { filter: 'all', query: '', view: 'grid' };
+    const state = { filter: 'all', query: '' };
 
     function apply() {
       const query = state.query.trim().toLowerCase();
       let visible = 0;
-      cards.forEach((card) => {
-        const typeMatch = state.filter === 'all' || card.dataset.category === state.filter;
-        const queryMatch = !query || (card.dataset.search || '').indexOf(query) !== -1;
+      rows.forEach((row) => {
+        const typeMatch = state.filter === 'all' || row.dataset.category === state.filter;
+        const queryMatch = !query || (row.dataset.search || '').indexOf(query) !== -1;
         const show = typeMatch && queryMatch;
-        card.hidden = !show;
+        row.hidden = !show;
         if (show) visible += 1;
       });
-      grid.classList.toggle('works-grid-list', state.view === 'list');
       result.textContent = visible
         ? window.uiT('works.result', { count: visible })
         : window.uiT('works.result_empty');
       chips.forEach((chip) => chip.classList.toggle('active', chip.dataset.worksFilter === state.filter));
-      viewButtons.forEach((button) => button.classList.toggle('active', button.dataset.worksView === state.view));
     }
 
     chips.forEach((chip) => chip.addEventListener('click', () => { state.filter = chip.dataset.worksFilter; apply(); }));
-    viewButtons.forEach((button) => button.addEventListener('click', () => { state.view = button.dataset.worksView; apply(); }));
     if (search) search.addEventListener('input', (event) => { state.query = event.target.value; apply(); });
     document.addEventListener('ui-lang-change', apply);
   })();

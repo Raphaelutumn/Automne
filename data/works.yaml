@@ -47,6 +47,7 @@ projects:
     outputs: ["标准 PRD", "最终项目 PRD PDF"]
     standard_prd: true
   - name: "Game Mapping Ultimate"
+    featured: 1
     index: "04"
     category: "product"
     category_label: "平台 / 产品"
@@ -167,6 +168,7 @@ projects:
     outputs: ["标准 PRD", "README", "批量模板规范"]
     standard_prd: true
   - name: "OCR识别"
+    featured: 2
     index: "12"
     category: "tool"
     category_label: "工具 / 自动化"
@@ -257,6 +259,7 @@ projects:
     outputs: ["标准 PRD"]
     standard_prd: true
   - name: "DWE 经营系统"
+    featured: 4
     index: "18"
     category: "product"
     category_label: "平台 / 产品"
@@ -272,6 +275,7 @@ projects:
     outputs: ["在线经营系统", "中法双语使用说明"]
     standard_prd: false
   - name: "关系宇宙"
+    featured: 3
     index: "19"
     category: "tool"
     category_label: "工具 / 自动化"
