@@ -367,3 +367,32 @@
         flex: 1 1 auto;
     }
 }
+
+/* screenshots strip (optional `images` on a project) */
+.work-shots {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin: 10px 0 12px;
+}
+
+.work-shots a {
+    display: block;
+    overflow: hidden;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    aspect-ratio: 4 / 3;
+    background: #07090f;
+}
+
+.work-shots img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    margin: 0;
+    transition: transform 0.3s ease;
+}
+
+.work-shots a:hover img {
+    transform: scale(1.05);
+}

@@ -75,6 +75,14 @@
     <p class="work-highlight">{{ . }}</p>
     {{- end }}
 
+    {{- with $project.images }}
+    <div class="work-shots">
+      {{- range . }}
+      <a href="{{ .src | relURL }}" target="_blank" rel="noopener"><img src="{{ .src | relURL }}" alt="{{ .alt }}" loading="lazy"></a>
+      {{- end }}
+    </div>
+    {{- end }}
+
     <ul class="work-tags">
       {{- range $project.tags }}
       <li>{{ . }}</li>
