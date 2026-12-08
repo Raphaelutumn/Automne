@@ -14,6 +14,7 @@ buildFuture = true
   description = '个人网站'
   defaultTheme = 'auto'      # 跟随系统亮暗模式
   disableThemeToggle = false
+  showPosts = false          # 文章板块暂时隐藏；原文仍保留在 content/posts/
 
   # 顶部导航
   [params.profileMode]
@@ -81,6 +82,16 @@ buildFuture = true
   name = '搜索'
   url = '/search/'
   weight = 40
+
+# 文章板块暂时关闭构建和收录，但保留 content/posts/ 下的全部文件。
+# 恢复时把 params.showPosts 改为 true，并删除下面的 [cascade] 配置块。
+[cascade]
+  [cascade.target]
+    path = '/posts/**'
+  [cascade.build]
+    render = 'never'
+  [cascade.sitemap]
+    disable = true
 
 # 分类和标签
 [taxonomies]
