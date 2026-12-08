@@ -1,6 +1,6 @@
 {{- define "main" }}
 
-{{- $projects := .Site.Data.works.projects }}
+{{- $projects := hugo.Data.works.projects }}
 {{- $featured := sort (where $projects "featured" "!=" nil) "featured" }}
 {{- $rest := where $projects "featured" "==" nil }}
 {{- $categories := slice "product" "tool" "game" "content" }}
